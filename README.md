@@ -7,6 +7,11 @@ Mi trabajo en un hospital conocido de un pqeuño pueblo del estado donde vivo. d
 
 # Job Archivo Admin
 
+
+
+<img width="1296" height="964" alt="image" src="https://github.com/user-attachments/assets/45a622a8-65ad-4d96-9193-21eed57313ea" />
+
+
 **Prototipo local de gestión administrativa de archivo y agenda.**
 
 Proyecto experimental desarrollado para explorar interfaces web y herramientas de organización administrativa mediante tecnologías web nativas.

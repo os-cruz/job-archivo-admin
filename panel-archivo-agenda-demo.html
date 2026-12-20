@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel local · Archivo y agenda</title>
+<style>
+:root{--green:#176b45;--green2:#0f5135;--ink:#17211c;--muted:#64716a;--line:#d8e0db;--bg:#f3f6f4;--white:#fff;--red:#b42318;--amber:#946200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+header{background:linear-gradient(110deg,var(--green2),var(--green));color:white;padding:18px clamp(14px,3vw,34px);box-shadow:0 2px 8px #0002}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:#e3f2e9;font-size:12px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}
+nav button{border:1px solid #ffffff55;background:#ffffff12;color:white;padding:9px 13px;border-radius:7px;cursor:pointer}
+nav button.active,nav button:hover{background:white;color:var(--green2)}
+main{max-width:1450px;margin:22px auto;padding:0 16px 40px}
+.notice{background:#fff8e8;border:1px solid #e9d39c;border-left:4px solid #bd8b20;padding:11px 13px;border-radius:7px;margin-bottom:16px;color:#654b12}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px #17211c08}
+.card{padding:14px}.card small{color:var(--muted)}.card strong{display:block;font-size:25px;margin-top:4px}
+.panel{padding:16px;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:11px}
+label{display:block;font-size:12px;font-weight:bold;color:#45534b;margin-bottom:5px}
+input,select{width:100%;border:1px solid #cbd5ce;border-radius:7px;padding:10px;background:white;color:var(--ink);font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid #87c6a5;border-color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:7px;padding:9px 13px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
+.btn:hover{background:var(--green2)}.btn.secondary{background:#e8eeea;color:#263b2f}.btn.danger{background:#a52a24}.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:12px}.toolbar>div{flex:1;min-width:160px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:780px;background:white}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #e6ebe7;font-size:12px}
+th{background:#edf3ef;color:#33483b;position:sticky;top:0}
+tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:30px;padding:3px 8px;font-size:11px;font-weight:bold;background:#edf1ee}
+.pill.ok{background:#e0f3e7;color:#176b45}.pill.warn{background:#fff1d4;color:#805900}.pill.bad{background:#fde8e7;color:#a52a24}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted)}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:11px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}main{padding:0 10px 30px}.panel{padding:12px}}
+@page{size:landscape;margin:8mm}
+@media print{
+ body{background:white;font-size:9px}header{background:white!important;color:#111;padding:0 0 8px;box-shadow:none;border-bottom:2px solid #176b45}
+ header p,nav,.notice,.no-print,footer{display:none!important}main{max-width:none;margin:0;padding:8px 0}
+ .panel,.card{box-shadow:none;border:0;padding:4px;margin:0 0 6px}.cards{display:none}
+ h1{font-size:15px;color:#111}.panel h2{font-size:12px;margin:0 0 5px}
+ table{min-width:0}th,td{font-size:8px;padding:4px 5px;border:1px solid #999}
+ th{position:static;background:#eee!important;color:#111}
+ .print-title{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><h1>Panel local · Control de archivo y agenda</h1><p>Prototipo independiente · almacenamiento en este navegador</p></div><div class="small">MODO DEMOSTRACIÓN</div></div>
+ <nav class="no-print">
+  <button class="active" data-tab="agenda">Agenda</button>
+  <button data-tab="inventario">Buscador / inventario</button>
+  <button data-tab="respaldo">Respaldo</button>
+ </nav>
+</header>
+<main>
+ <div class="notice"><b>Importante:</b> esta versión es una demostración técnica. Usa únicamente datos inventados. LocalStorage no cifra ni protege datos clínicos y no sustituye un sistema institucional autorizado. No introduzcas nombres, CURP, teléfonos ni números reales de expediente.</div>
+
+ <section id="agenda">
+  <div class="cards">
+   <div class="card"><small>Citas registradas</small><strong id="statCitas">0</strong></div>
+   <div class="card"><small>Carpetas localizadas</small><strong id="statOk">0</strong></div>
+   <div class="card"><small>Pendientes de localizar</small><strong id="statPend">0</strong></div>
+   <div class="card"><small>Entregas por confirmar</small><strong id="statEntrega">0</strong></div>
+  </div>
+  <div class="panel no-print">
+   <h2 id="formTitle">Agregar cita de demostración</h2>
+   <div class="grid">
+    <div><label for="cFecha">Fecha de agenda</label><input id="cFecha" type="date"></div>
+    <div><label for="cArea">Área / servicio</label><select id="cArea"><option>Módulo 1</option><option>Módulo 2</option><option>Módulo 3</option><option>Módulo 4</option><option>Dental</option><option>Nutrición</option><option>Psicología</option><option>Geriatría</option><option>Medicina interna</option><option>Pediatría</option><option>Cirugía</option><option>Ginecología</option><option>Anestesia</option><option>Otro</option></select></div>
+    <div><label for="cHora">Hora</label><input id="cHora" type="time" value="08:00"></div>
+    <div><label for="cId">ID ficticio</label><input id="cId" placeholder="Ej. DEMO-100-01" maxlength="24"></div>
+    <div><label for="cUbic">Ubicación física</label><input id="cUbic" placeholder="Ej. 100-01" maxlength="20"></div>
+    <div><label for="cEstado">Estado de carpeta</label><select id="cEstado"><option>Pendiente</option><option>Localizado</option><option>No localizado</option><option>Entregado</option><option>Devuelto</option></select></div>
+    <div><label for="cRecibe">Recibe (iniciales ficticias)</label><input id="cRecibe" placeholder="Ej. AB" maxlength="8"></div>
+    <div><label for="cNota">Nota no sensible</label><input id="cNota" placeholder="Ej. Revisar ubicación"></div>
+   </div>
+   <div class="actions"><button class="btn" id="saveCita">Guardar registro</button><button class="btn secondary" id="cancelEdit">Limpiar</button><button class="btn secondary" id="tomorrow">Preparar día siguiente</button></div>
+   <p class="muted small">La fecha inicial se establece automáticamente para mañana. Puedes cambiarla manualmente.</p>
+  </div>
+  <div class="panel">
+   <div class="toolbar no-print">
+    <div><label for="fAgenda">Filtrar por fecha</label><input id="fAgenda" type="date"></div>
+    <div><label for="qAgenda">Buscar ID / área / ubicación</label><input id="qAgenda" placeholder="Buscar..."></div>
+    <div><label for="sAgenda">Estado</label><select id="sAgenda"><option value="">Todos</option><option>Pendiente</option><option>Localizado</option><option>No localizado</option><option>Entregado</option><option>Devuelto</option></select></div>
+    <button class="btn secondary" id="printAgenda">Imprimir / PDF</button>
+   </div>
+   <div class="print-title hidden"><b>Agenda diaria de demostración</b> · <span id="printDate"></span></div>
+   <div class="tablewrap"><table><thead><tr><th>No.</th><th>Hora</th><th>Área</th><th>ID ficticio</th><th>Ubicación</th><th>Estado</th><th>Recibe</th><th>Nota</th><th class="no-print">Acciones</th></tr></thead><tbody id="agendaRows"></tbody></table></div>
+   <p class="muted small" id="agendaEmpty">Sin registros para esta fecha.</p>
+  </div>
+ </section>
+
+ <section id="inventario" class="hidden">
+  <div class="panel">
+   <h2>Buscador de inventario simulado</h2>
+   <p class="muted small">El rango se genera en pantalla, no crea 32,000 registros reales en LocalStorage. Los IDs son demostrativos.</p>
+   <div class="toolbar">
+    <div><label for="invSearch">Buscar número (1 a 32,000)</label><input id="invSearch" type="number" min="1" max="32000" placeholder="Ej. 1250"></div>
+    <div><label for="invPage">Bloque de mil</label><select id="invPage"></select></div>
+    <button class="btn" id="goInv">Buscar</button>
+   </div>
+   <div class="tablewrap"><table><thead><tr><th>Número demo</th><th>Ubicación de ejemplo</th><th>Consulta</th></tr></thead><tbody id="invRows"></tbody></table></div>
+   <div class="pager"><span id="invInfo"></span><div class="actions no-print"><button class="btn secondary" id="prevInv">Anterior</button><button class="btn secondary" id="nextInv">Siguiente</button></div></div>
+   <p class="small muted">Formato de ubicación ilustrativo: 100-01 a 100-30. Ajusta esta convención a un esquema ficticio; no registres ubicaciones reales en este demo.</p>
+  </div>
+ </section>
+
+ <section id="respaldo" class="hidden">
+  <div class="panel">
+   <h2>Respaldo local</h2>
+   <p>Exporta los registros ficticios en JSON para guardar una copia en tu equipo. La importación reemplaza los registros actuales de este prototipo.</p>
+   <div class="actions"><button class="btn" id="exportJson">Exportar JSON</button><label class="btn secondary" for="importFile" style="cursor:pointer">Importar JSON</label><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button class="btn danger" id="clearAll">Borrar todos los datos locales</button></div>
+   <p class="muted small" id="backupStatus">Los datos permanecen en el navegador donde se capturaron. No se sincronizan con otros equipos.</p>
+  </div>
+ </section>
+</main>
+<footer>Prototipo educativo local · No es un sistema oficial ni está autorizado para gestionar expedientes reales.</footer>
+<script>
+"use strict";
+const KEY="archivo_agenda_demo_v1";
+let records=load(), editing=null, invBlock=0;
+const $=id=>document.getElementById(id);
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records))}
+function isoDate(d){const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)}
+function tomorrow(){const d=new Date();d.setDate(d.getDate()+1);return isoDate(d)}
+function cleanForm(){editing=null;$("formTitle").textContent="Agregar cita de demostración";$("saveCita").textContent="Guardar registro";["cId","cUbic","cRecibe","cNota"].forEach(k=>$(k).value="");$("cHora").value="08:00";$("cEstado").value="Pendiente"}
+function saveRecord(){
+ const r={id: $("cId").value.trim(),date:$("cFecha").value,area:$("cArea").value,time:$("cHora").value,location:$("cUbic").value.trim(),status:$("cEstado").value,receiver:$("cRecibe").value.trim(),note:$("cNota").value.trim()};
+ if(!r.id||!r.date||!r.time){alert("Completa fecha, hora e ID ficticio.");return}
+ if(!/^DEMO[-A-Z0-9]*$/i.test(r.id)){if(!confirm("El ID no comienza con DEMO-. Para evitar datos reales, confirma que es completamente ficticio."))return}
+ if(editing){const i=records.findIndex(x=>x.uid===editing);if(i>=0)records[i]={...records[i],...r}}
+ else records.unshift({...r,uid:crypto.randomUUID?crypto.randomUUID():String(Date.now())});
+ persist();cleanForm();render();
+}
+function editRecord(uid){const r=records.find(x=>x.uid===uid);if(!r)return;editing=uid;$("formTitle").textContent="Editar registro";$("saveCita").textContent="Guardar cambios";$("cFecha").value=r.date;$("cArea").value=r.area;$("cHora").value=r.time;$("cId").value=r.id;$("cUbic").value=r.location;$("cEstado").value=r.status;$("cRecibe").value=r.receiver;$("cNota").value=r.note;window.scrollTo({top:0,behavior:"smooth"})}
+function deleteRecord(uid){if(!confirm("¿Eliminar este registro ficticio?"))return;records=records.filter(x=>x.uid!==uid);persist();render()}
+function render(){
+ const date=$("fAgenda").value, q=$("qAgenda").value.toLowerCase(), st=$("sAgenda").value;
+ const list=records.filter(r=>(!date||r.date===date)&&(!st||r.status===st)&&(!q||[r.id,r.area,r.location].join(" ").toLowerCase().includes(q))).sort((a,b)=>a.time.localeCompare(b.time));
+ $("agendaRows").innerHTML=list.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.time)}</td><td>${esc(r.area)}</td><td><b>${esc(r.id)}</b></td><td>${esc(r.location)}</td><td>${statusPill(r.status)}</td><td>${esc(r.receiver)}</td><td>${esc(r.note)}</td><td class="no-print"><button class="btn secondary" onclick="editRecord('${r.uid}')">Editar</button> <button class="btn danger" onclick="deleteRecord('${r.uid}')">Eliminar</button></td></tr>`).join("");
+ $("agendaEmpty").classList.toggle("hidden",list.length>0);$("printDate").textContent=date||"Todas las fechas";
+ const day=records.filter(r=>!date||r.date===date);
+ $("statCitas").textContent=day.length;$("statOk").textContent=day.filter(r=>r.status==="Localizado").length;$("statPend").textContent=day.filter(r=>["Pendiente","No localizado"].includes(r.status)).length;$("statEntrega").textContent=day.filter(r=>r.status==="Entregado").length;
+}
+function statusPill(s){const c=s==="Localizado"||s==="Entregado"?"ok":s==="No localizado"?"bad":"warn";return `<span class="pill ${c}">${esc(s)}</span>`}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setupInventory(){
+ for(let i=0;i<32;i++){const o=document.createElement("option");o.value=i;o.textContent=`${String(i*1000+1).padStart(5,"0")} – ${String(Math.min((i+1)*1000,32000)).padStart(5,"0")}`;$("invPage").append(o)}
+ renderInventory();
+}
+function renderInventory(){
+ const start=invBlock*1000+1,end=Math.min(start+999,32000),rows=[];
+ for(let n=start;n<=end;n++){const loc=`${100+Math.floor((n-1)/30)}-${String((n-1)%30+1).padStart(2,"0")}`;rows.push(`<tr><td>${String(n).padStart(5,"0")}</td><td>${loc}</td><td><button class="btn secondary" onclick="useInventoryId(${n})">Usar ID demo</button></td></tr>`)}
+ $("invRows").innerHTML=rows.join("");$("invInfo").textContent=`Mostrando ${start.toLocaleString("es-MX")} a ${end.toLocaleString("es-MX")} de 32,000 IDs simulados`;$("invPage").value=invBlock;$("prevInv").disabled=invBlock===0;$("nextInv").disabled=invBlock===31;
+}
+function useInventoryId(n){$("cId").value=`DEMO-${String(n).padStart(5,"0")}`;$("cUbic").value=`100-${String((n-1)%30+1).padStart(2,"0")}`;document.querySelector('[data-tab="agenda"]').click()}
+function exportData(){const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`respaldo-agenda-demo-${isoDate(new Date())}.json`;a.click();URL.revokeObjectURL(a.href);$("backupStatus").textContent="Respaldo JSON generado."}
+$("saveCita").addEventListener("click",saveRecord);$("cancelEdit").addEventListener("click",cleanForm);$("tomorrow").addEventListener("click",()=>$("cFecha").value=tomorrow());
+["fAgenda","qAgenda","sAgenda"].forEach(id=>$(id).addEventListener("input",render));
+$("printAgenda").addEventListener("click",()=>window.print());
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["agenda","inventario","respaldo"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab))}));
+$("invPage").addEventListener("change",()=>{invBlock=Number($("invPage").value);renderInventory()});
+$("prevInv").addEventListener("click",()=>{invBlock=Math.max(0,invBlock-1);renderInventory()});$("nextInv").addEventListener("click",()=>{invBlock=Math.min(31,invBlock+1);renderInventory()});
+$("goInv").addEventListener("click",()=>{const n=Number($("invSearch").value);if(!Number.isInteger(n)||n<1||n>32000){alert("Ingresa un número entre 1 y 32,000.");return}invBlock=Math.floor((n-1)/1000);renderInventory();$("invRows").querySelectorAll("tr")[((n-1)%1000)]?.scrollIntoView({block:"center"})});
+$("exportJson").addEventListener("click",exportData);
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(x=>x&&typeof x.id==="string"&&typeof x.date==="string"))throw Error();if(!confirm("Esto reemplazará todos los registros locales actuales. ¿Continuar?"))return;records=data;persist();render();$("backupStatus").textContent="Importación completada."}catch(err){alert("Archivo JSON no válido para este prototipo.")}e.target.value=""});
+$("clearAll").addEventListener("click",()=>{if(!confirm("¿Borrar permanentemente los registros locales de este prototipo en este navegador?"))return;records=[];persist();render();$("backupStatus").textContent="Datos locales borrados."});
+$("cFecha").value=tomorrow();$("fAgenda").value=tomorrow();setupInventory();render();
+</script>
+</body>
+</html>
